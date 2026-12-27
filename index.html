@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية الباقة التفاعلية</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      background: #070508;
+      color: #fff3eb;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+    .card {
+      position: relative;
+      width: min(94vw, 480px);
+      aspect-ratio: 4 / 5;
+      border-radius: 24px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #241219 0%, #070508 72%);
+      border: 1px solid rgba(255, 145, 105, 0.28);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
+    }
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .stage.active { display: flex; }
+
+    /* المشهد 1: القطة */
+    .cat-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: #ffe8dc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cat-stage-svg {
+      width: min(62vw, 240px);
+      height: auto;
+      animation: floatCat 2.8s ease-in-out infinite;
+      filter: drop-shadow(0 12px 26px rgba(255, 120, 80, 0.22));
+    }
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .paw-hint {
+      font-size: 0.98rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 140, 95, 0.16);
+      border: 1px solid rgba(255, 175, 140, 0.35);
+    }
+
+    /* المشهد 2: الرسالة */
+    .letter {
+      width: 100%;
+      background: linear-gradient(180deg, #211318 0%, #140c10 100%);
+      border: 1px solid rgba(255, 175, 140, 0.3);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .letter-title {
+      font-size: 1.08rem;
+      color: #ffb899;
+      margin: 0;
+    }
+    .letter-body {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: #fff3eb;
+      white-space: pre-line;
+    }
+    .msg-input {
+      width: 100%;
+      min-height: 135px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 175, 140, 0.35);
+      background: rgba(7, 5, 8, 0.72);
+      color: #fff3eb;
+      padding: 12px 14px;
+      font-size: 1rem;
+      line-height: 1.8;
+      font-family: inherit;
+      outline: none;
+    }
+    .msg-input:focus {
+      border-color: #ff9d76;
+      box-shadow: 0 0 0 3px rgba(255, 123, 84, 0.2);
+    }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .open-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #16090c;
+      background: linear-gradient(135deg, #ff7b54, #ffb26b);
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 123, 84, 0.35);
+    }
+    .secondary-btn {
+      border: 1px solid rgba(255, 175, 140, 0.35);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      color: #ffe8dc;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+
+    /* المشهد 3: الباقة ASCII */
+    .bouquet-stage { padding: 0; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .note-overlay {
+      position: absolute;
+      inset-inline: 16px;
+      bottom: 44px;
+      text-align: center;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #fff3eb;
+      white-space: pre-line;
+      text-shadow: 0 2px 12px #000;
+      pointer-events: none;
+    }
+    .caption {
+      position: absolute;
+      inset-inline: 14px;
+      bottom: 14px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(0.88rem, 3.4vw, 1.02rem);
+      font-weight: 600;
+      color: #ffe8d6;
+      text-shadow: 0 2px 14px #000;
+      pointer-events: none;
+    }
+    .top-btn {
+      position: absolute;
+      top: 12px;
+      border: 1px solid rgba(255, 220, 205, 0.25);
+      background: rgba(12, 8, 12, 0.72);
+      color: #ffe8d6;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .back-btn { left: 12px; }
+    .edit-btn { right: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 1. واجهة القطة -->
+    <section class="stage active" id="stageCat">
+      <button class="cat-btn" id="catTrigger" type="button" aria-label="المس يد القطة لفتح الرسالة">
+        <svg class="cat-stage-svg" viewBox="0 0 200 200">
+          <path d="M48 76 L38 28 L82 56 Z" fill="#1e1824" stroke="#ff9d76" stroke-width="3" />
+          <path d="M152 76 L162 28 L118 56 Z" fill="#1e1824" stroke="#ff9d76" stroke-width="3" />
+          <ellipse cx="100" cy="108" rx="64" ry="52" fill="#231c2b" stroke="#ff9d76" stroke-width="3" />
+          <path d="M68 102 Q79 90 90 102" fill="none" stroke="#ffe58f" stroke-width="5" stroke-linecap="round" />
+          <path d="M110 102 Q121 90 132 102" fill="none" stroke="#ffe58f" stroke-width="5" stroke-linecap="round" />
+          <polygon points="94,114 106,114 100,123" fill="#ff6b8b" />
+          <path d="M86 128 Q100 140 114 128" fill="none" stroke="#ffe8d6" stroke-width="4" stroke-linecap="round" />
+          <ellipse cx="100" cy="164" rx="28" ry="18" fill="#32273d" stroke="#ffb26b" stroke-width="3" />
+          <circle cx="100" cy="164" r="6" fill="#ff7b54" />
+        </svg>
+        <span class="paw-hint">المس يد القطة لفتح الرسالة ✉️</span>
+      </button>
+    </section>
+
+    <!-- 2. الرسالة -->
+    <section class="stage" id="stageLetter">
+      <div class="letter">
+        <h2 class="letter-title">رسالة صغيرة لك</h2>
+        <p class="letter-body" id="letterDisplay"></p>
+
+        <div id="editBox" class="hidden">
+          <textarea class="msg-input" id="msgInput"></textarea>
+          <div class="actions-row" style="margin-top: 10px;">
+            <button class="open-btn" id="saveEditBtn" type="button">حفظ الرسالة</button>
+            <button class="secondary-btn" id="cancelEditBtn" type="button">إلغاء</button>
+          </div>
+        </div>
+
+        <div class="actions-row" id="letterActions">
+          <button class="open-btn" id="openBouquetBtn" type="button">افتح الوردة 🌷</button>
+          <button class="secondary-btn" id="toggleEditBtn" type="button">تعديل الكلام</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. باقة ASCII + فراشة زرقاء -->
+    <section class="stage bouquet-stage" id="stageBouquet">
+      <button class="top-btn back-btn" id="backToLetterBtn" type="button">الرسالة</button>
+      <button class="top-btn edit-btn" id="bouquetEditBtn" type="button">تعديل الكلام</button>
+      <canvas id="asciiCanvas"></canvas>
+      <div class="note-overlay" id="noteOverlay"></div>
+      <div class="caption">My cat deserves to be spoiled</div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_MESSAGE = "صنعت لك هذا لأنك من الصفر غالية، ولأن المحبة الحقيقية عندي تنكتب كود وورد.";
+    const STORAGE_KEY = "cat_bouquet_friend_msg_v1";
+
+    const stageCat = document.getElementById("stageCat");
+    const stageLetter = document.getElementById("stageLetter");
+    const stageBouquet = document.getElementById("stageBouquet");
+    const letterDisplay = document.getElementById("letterDisplay");
+    const noteOverlay = document.getElementById("noteOverlay");
+    const editBox = document.getElementById("editBox");
+    const letterActions = document.getElementById("letterActions");
+    const msgInput = document.getElementById("msgInput");
+
+    function getCurrentMessage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (_) {}
+      return DEFAULT_MESSAGE;
+    }
+
+    function syncMessages() {
+      const msg = getCurrentMessage();
+      letterDisplay.textContent = msg;
+      noteOverlay.textContent = msg;
+      msgInput.value = msg;
+    }
+    syncMessages();
+
+    function showStage(target) {
+      [stageCat, stageLetter, stageBouquet].forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+    }
+
+    function openEditor() {
+      showStage(stageLetter);
+      msgInput.value = getCurrentMessage();
+      editBox.classList.remove("hidden");
+      letterActions.classList.add("hidden");
+      msgInput.focus();
+    }
+
+    function closeEditor() {
+      editBox.classList.add("hidden");
+      letterActions.classList.remove("hidden");
+    }
+
+    document.getElementById("catTrigger").addEventListener("click", () => {
+      closeEditor();
+      syncMessages();
+      showStage(stageLetter);
+    });
+
+    document.getElementById("toggleEditBtn").addEventListener("click", openEditor);
+    document.getElementById("bouquetEditBtn").addEventListener("click", openEditor);
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditor);
+
+    document.getElementById("saveEditBtn").addEventListener("click", () => {
+      const next = msgInput.value.trim() || DEFAULT_MESSAGE;
+      try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
+      syncMessages();
+      closeEditor();
+    });
+
+    document.getElementById("backToLetterBtn").addEventListener("click", () => {
+      closeEditor();
+      syncMessages();
+      showStage(stageLetter);
+    });
+
+    const canvas = document.getElementById("asciiCanvas");
+    const ctx = canvas.getContext("2d");
+    const chars = " .:-=+*#%@";
+
+    const src = document.createElement("canvas");
+    const sctx = src.getContext("2d");
+    const COLS = 68;
+    const ROWS = 78;
+    src.width = COLS;
+    src.height = ROWS;
+
+    let bouquetStarted = false;
+    let startTime = 0;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resize);
+
+    function drawLilyShape(g, cx, cy, r, rot, hueShift) {
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(rot);
+      for (let i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI * 2) / 6);
+        const grad = g.createLinearGradient(0, 0, 0, -r * 1.45);
+        grad.addColorStop(0, `hsl(${6 + hueShift}, 90%, 36%)`);
+        grad.addColorStop(0.55, `hsl(${22 + hueShift}, 95%, 58%)`);
+        grad.addColorStop(1, `hsl(${38 + hueShift}, 100%, 82%)`);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(r * 0.62, -r * 0.65, 0, -r * 1.5);
+        g.quadraticCurveTo(-r * 0.62, -r * 0.65, 0, 0);
+        g.fill();
+        g.restore();
+      }
+      g.fillStyle = "#ffe58f";
+      g.beginPath();
+      g.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    function drawBlueButterfly(g, cx, cy, t) {
+      const flap = 0.25 + 0.75 * Math.abs(Math.sin(t * 6.5));
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(Math.sin(t * 1.8) * 0.18);
+      const wingGrad = g.createRadialGradient(0, 0, 0.5, 0, 0, 9);
+      wingGrad.addColorStop(0, "#d4f6ff");
+      wingGrad.addColorStop(0.45, "#38b6ff");
+      wingGrad.addColorStop(1, "#0055d4");
+      g.fillStyle = wingGrad;
+      for (const dir of [-1, 1]) {
+        g.save();
+        g.scale(flap * dir, 1);
+        g.beginPath();
+        g.ellipse(4.5, -2.5, 5.2, 3.6, -0.45, 0, Math.PI * 2);
+        g.ellipse(3.6, 2.5, 3.6, 2.6, 0.5, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+      g.fillStyle = "#e0f7ff";
+      g.beginPath();
+      g.ellipse(0, 0, 0.9, 4.2, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    function buildSource(t) {
+      sctx.fillStyle = "#070508";
+      sctx.fillRect(0, 0, COLS, ROWS);
+      sctx.strokeStyle = "#2d8a57";
+      sctx.lineWidth = 3.2;
+      sctx.beginPath();
+      sctx.moveTo(34, 68);
+      sctx.quadraticCurveTo(33, 46, 34, 24);
+      sctx.moveTo(34, 62);
+      sctx.lineTo(18, 38);
+      sctx.moveTo(34, 62);
+      sctx.lineTo(50, 38);
+      sctx.stroke();
+
+      const sway = Math.sin(t * 1.2) * 0.04;
+      drawLilyShape(sctx, 34, 20, 8.5, 0.1 + sway, 4);
+      drawLilyShape(sctx, 20, 32, 9.2, -0.35 + sway, -4);
+      drawLilyShape(sctx, 48, 32, 9.2, 0.35 + sway, 8);
+      drawLilyShape(sctx, 34, 36, 10.5, 0.05 + sway, 0);
+      drawLilyShape(sctx, 15, 47, 7.6, -0.5 + sway, 10);
+      drawLilyShape(sctx, 52, 46, 7.8, 0.45 + sway, -6);
+      drawLilyShape(sctx, 33, 50, 8.4, 0.2 + sway, 5);
+
+      const bx = 46 + Math.sin(t * 1.1) * 14;
+      const by = 14 + Math.cos(t * 2.2) * 4.5;
+      drawBlueButterfly(sctx, bx, by, t);
+    }
+
+    function render(now) {
+      if (!bouquetStarted) return;
+      const t = (now - startTime) / 1000;
+      buildSource(t);
+      const pixels = sctx.getImageData(0, 0, COLS, ROWS).data;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      ctx.fillStyle = "#070508";
+      ctx.fillRect(0, 0, w, h);
+
+      const cellW = w / COLS;
+      const cellH = (h * 0.89) / ROWS;
+      const fontSize = Math.max(6, Math.min(cellW, cellH) * 1.15);
+      ctx.font = `700 ${fontSize}px ui-monospace, Menlo, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const reveal = Math.min(1, t / 1.8);
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const idx = (y * COLS + x) * 4;
+          const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          if (lum < 0.08 || reveal < (1 - y / ROWS) * 0.85) continue;
+          const ch = chars[Math.min(chars.length - 1, Math.floor(lum * chars.length))];
+          const sparkle = 0.86 + 0.14 * Math.sin(t * 3 + x * 0.4 + y * 0.3);
+          ctx.fillStyle = `rgb(${Math.min(255, r * sparkle * 1.25)},${Math.min(255, g * sparkle * 1.18)},${Math.min(255, b * sparkle * 1.22)})`;
+          ctx.fillText(ch, (x + 0.5) * cellW, (y + 0.5) * cellH + h * 0.02);
+        }
+      }
+      requestAnimationFrame(render);
+    }
+
+    document.getElementById("openBouquetBtn").addEventListener("click", () => {
+      syncMessages();
+      showStage(stageBouquet);
+      requestAnimationFrame(() => {
+        resize();
+        startTime = performance.now();
+        if (!bouquetStarted) {
+          bouquetStarted = true;
+          requestAnimationFrame(render);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
